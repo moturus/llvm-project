@@ -53,18 +53,18 @@ void tools::motor::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   CmdArgs.push_back("-o");
   CmdArgs.push_back(Output.getFilename());
 
-  // The on-image toolchain lives under /devtools/llvm (headers + libs), not
+  // The on-image toolchain lives under /user/lib/llvm (headers + libs), not
   // the classic /usr; see docs/porting-libc/dirs.md. D.SysRoot is empty on the
   // image and the cross sysroot on the host, so both resolve correctly.
   if (!Args.hasArg(options::OPT_nostdlib, options::OPT_nostartfiles,
                    options::OPT_r))
     CmdArgs.push_back(
-        Args.MakeArgString(D.SysRoot + "/devtools/llvm/lib/crt1.o"));
+        Args.MakeArgString(D.SysRoot + "/user/lib/llvm/lib/crt1.o"));
 
   Args.addAllArgs(CmdArgs, {options::OPT_L, options::OPT_u});
   TC.AddFilePathLibArgs(Args, CmdArgs);
   CmdArgs.push_back(
-      Args.MakeArgString("-L" + D.SysRoot + "/devtools/llvm/lib"));
+      Args.MakeArgString("-L" + D.SysRoot + "/user/lib/llvm/lib"));
 
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
@@ -121,7 +121,7 @@ void tools::motor::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
 Tool *Motor::buildLinker() const { return new tools::motor::Linker(*this); }
 
-// Motor's sysroot layout is <sysroot>/devtools/llvm/include{,/c++/v1}
+// Motor's sysroot layout is <sysroot>/user/lib/llvm/include{,/c++/v1}
 // (see docs/porting-libc/dirs.md). Adding the
 // paths here (not via config-file -isystem) keeps the search order right:
 // driver-added system includes always follow user -isystem flags, and the
@@ -144,7 +144,7 @@ void Motor::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
     return;
 
   addExternCSystemInclude(DriverArgs, CC1Args,
-                          D.SysRoot + "/devtools/llvm/include");
+                          D.SysRoot + "/user/lib/llvm/include");
 }
 
 void Motor::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
@@ -155,5 +155,5 @@ void Motor::AddClangCXXStdlibIncludeArgs(const ArgList &DriverArgs,
 
   if (GetCXXStdlibType(DriverArgs) == ToolChain::CST_Libcxx)
     addSystemInclude(DriverArgs, CC1Args,
-                     getDriver().SysRoot + "/devtools/llvm/include/c++/v1");
+                     getDriver().SysRoot + "/user/lib/llvm/include/c++/v1");
 }
